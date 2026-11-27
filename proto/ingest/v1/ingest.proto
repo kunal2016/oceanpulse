@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package ingest.v1;
+
+option go_package = "github.com/kunal2016/oceanpulse/gen/ingest/v1;ingestv1";
+
+import "google/protobuf/timestamp.proto";
+
+// One sensor reading from a buoy.
+message Reading {
+  string buoy_id = 1;
+  google.protobuf.Timestamp observed_at = 2;
+  double sst_celsius = 3;     // sea surface temperature
+  double wave_height_m = 4;
+}
+
+// Returned once the client closes the stream.
+message Summary {
+  int64 accepted = 1;
+  int64 rejected = 2;
+}
+
+service IngestService {
+  // Client streaming: the buoy sends many readings, the server replies once.
+  rpc StreamReadings(stream Reading) returns (Summary);
+}
